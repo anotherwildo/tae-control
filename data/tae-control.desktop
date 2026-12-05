@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TAE Control
+GenericName=Tube Amp Expander Controller
+Comment=Rigs, presets and IRs for the BOSS WAZA Tube Amp Expander
+Exec=tae-control
+Icon=tae-control
+Terminal=false
+Categories=AudioVideo;Audio;Midi;Qt;
+Keywords=boss;waza;tube amp expander;ir;impulse response;midi;guitar;
+StartupWMClass=tae-control

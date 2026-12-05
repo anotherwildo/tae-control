@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tae-control"
+version = "0.1.0"
+description = "Linux controller for the BOSS WAZA Tube Amp Expander: rigs, block switching, presets and an IR library."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["alsa-midi>=1.0", "PySide6>=6.5", "numpy"]
+urls = { Homepage = "https://williammaitland.net/apps.html#tae-control", Source = "https://github.com/anotherwildo/tae-control" }
+
+[project.gui-scripts]
+tae-control = "taecontrol.gui:main"
+
+[project.scripts]
+tae-decode-capture = "taecontrol.capture:main"
+
+[tool.setuptools]
+packages = ["taecontrol"]
+
+[tool.setuptools.package-data]
+taecontrol = ["icons/*.svg"]
