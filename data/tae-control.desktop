@@ -2,7 +2,7 @@
 Type=Application
 Name=TAE Control
 GenericName=Tube Amp Expander Controller
-Comment=Rigs, presets and IRs for the BOSS WAZA Tube Amp Expander
+Comment=Edit rigs, settings and IRs for the BOSS WAZA Tube Amp Expander
 Exec=tae-control
 Icon=tae-control
 Terminal=false

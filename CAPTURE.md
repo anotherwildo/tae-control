@@ -1,12 +1,13 @@
 # Recording BOSS's editor on Windows
 
-TAE Control can already switch rigs, turn blocks on and off and recall
-presets over MIDI. To edit **every setting** and **send IRs straight to the
-unit**, it needs to speak the same language as BOSS's own editor. That
-language isn't published, so we record the editor talking to the unit and
-decode it.
+Since version 0.2, TAE Control edits every setting itself. What's left is
+**sending IRs straight to the unit**: BOSS's editor converts each WAV into
+its own format first, and we need to see that format on the wire.
 
-This takes about 20 minutes. Nothing is changed on your Windows computer
+**Only recording 07 is needed now.** Recordings 02 and 03 are useful extras
+that double-check the settings editor. The rest are no longer needed.
+
+This takes about 10 minutes. Nothing is changed on your Windows computer
 except installing Wireshark, and the recordings contain only the USB traffic
 to and from the Tube Amp Expander.
 

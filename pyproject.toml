@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tae-control"
-version = "0.1.0"
-description = "Linux controller for the BOSS WAZA Tube Amp Expander: rigs, block switching, presets and an IR library."
+version = "0.2.0"
+description = "Linux editor and controller for the BOSS WAZA Tube Amp Expander: full rig and unit editing, presets, and an IR library with free IR downloads."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -22,4 +22,4 @@ tae-decode-capture = "taecontrol.capture:main"
 packages = ["taecontrol"]
 
 [tool.setuptools.package-data]
-taecontrol = ["icons/*.svg"]
+taecontrol = ["icons/*.svg", "data/*.json"]

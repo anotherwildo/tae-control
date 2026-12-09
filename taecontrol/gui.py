@@ -23,6 +23,9 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox,
                                QVBoxLayout, QWidget)
 
 from . import irlib, sysex
+from .device import Session
+from .editor_gui import RigEditor, UnitSetup
+from .irs_gui import GetIRsTab
 from .model import (APP_ID, APP_NAME, BLOCKS, IR_SLOTS, Preset, Rig, Settings,
                     ir_dir)
 
@@ -210,9 +213,10 @@ class PresetDialog(QDialog):
 
 # ------------------------------------------------------------ main window
 class MainWindow(QMainWindow):
-    def __init__(self, midi, settings: Settings):
+    def __init__(self, midi, settings: Settings, demo: bool = False):
         super().__init__()
         self.midi = midi
+        self.demo = demo
         self.s = settings
         self.block_state: dict[str, bool] = {}
         self.current_pc = 0
@@ -221,10 +225,27 @@ class MainWindow(QMainWindow):
         self.setWindowIcon(app_icon())
         self.resize(1000, 700)
 
+        self._sx_buf = b""
+        self.session = Session(self._send_sysex, lambda t: self._log(t))
+        self.session.on_state = self._editor_state
+        self.rig_editor = RigEditor(self.session)
+        self.unit_setup = UnitSetup(self.session, self.s, self._cc_from_unit)
+        for ed in (self.rig_editor, self.unit_setup):
+            ed.connect_btn.clicked.connect(self.connect_editor)
+
         self.tabs = QTabWidget()
         self.tabs.addTab(self._control_tab(), QIcon.fromTheme("media-playback-start"), "Control")
+        self.tabs.addTab(self.rig_editor, QIcon.fromTheme("document-edit"), "Rig Editor")
+        self.tabs.addTab(self.unit_setup, QIcon.fromTheme("preferences-system"), "Unit Setup")
         self.tabs.addTab(self._ir_tab(), QIcon.fromTheme("audio-x-generic"), "IR Library")
-        self.tabs.addTab(self._monitor_tab(), QIcon.fromTheme("utilities-terminal"), "MIDI Monitor")
+        if demo:
+            from .demo import FakeTone3000
+            self.get_irs = GetIRsTab(self.s, self.reload_irs, FakeTone3000, demo=True)
+        else:
+            self.get_irs = GetIRsTab(self.s, self.reload_irs)
+        self.tabs.addTab(self.get_irs, QIcon.fromTheme("download"), "Get IRs")
+        self.monitor_tab = self._monitor_tab()
+        self.tabs.addTab(self.monitor_tab, QIcon.fromTheme("utilities-terminal"), "MIDI Monitor")
         self.tabs.addTab(self._settings_tab(), QIcon.fromTheme("configure"), "Settings")
         self.setCentralWidget(self.tabs)
 
@@ -235,7 +256,42 @@ class MainWindow(QMainWindow):
         self.refresh_devices(auto=True)
         self.reload_irs()
         QTimer(self, interval=2000, timeout=lambda: self.refresh_devices(auto=True)).start()
-        QTimer(self, interval=100, timeout=self._drain_midi).start()
+        QTimer(self, interval=30, timeout=self._drain_midi).start()
+
+    # ------------------------------------------------------ editor link
+    def _send_sysex(self, msg: bytes):
+        self.midi.sysex(msg)
+
+    def connect_editor(self):
+        if not self.midi.device:
+            QMessageBox.information(self, APP_NAME, "The Tube Amp Expander isn't connected. "
+                                    "Plug it in by USB and switch it on.")
+            return
+        self.session.connect()
+
+    def _editor_state(self, state: str, why: str):
+        online = state == "ready"
+        for ed in (self.rig_editor, self.unit_setup):
+            ed.set_online(online, why if state == "failed" else
+                          "Connecting…" if state == "connecting" else "")
+            ed.connect_btn.setEnabled(state != "connecting")
+        if online:
+            self.statusBar().showMessage(f"Editor connected · system program {self.session.version}", 5000)
+            self.session.read_area("system", None, self._system_loaded)
+
+    def _system_loaded(self):
+        self.unit_setup.refresh()
+        self.rig_editor.load_current()
+
+    def _cc_from_unit(self):
+        for key, sp in self.cc_spins.items():
+            sp.blockSignals(True)
+            sp.setValue(self.s.tap_cc if key == "tap" else self.s.cc.get(key, 0))
+            sp.blockSignals(False)
+        self.ch.blockSignals(True)
+        self.ch.setValue(self.s.channel)
+        self.ch.blockSignals(False)
+        self._sync_blocks()
 
     # ----------------------------------------------------------- menus
     def _menu(self):
@@ -251,8 +307,9 @@ class MainWindow(QMainWindow):
         a = QAction("About", self)
         a.triggered.connect(lambda: QMessageBox.about(
             self, APP_NAME,
-            f"<h3>{APP_NAME}</h3><p>Control the BOSS WAZA Tube Amp Expander from Linux: "
-            "switch rigs, turn blocks on and off, recall presets and manage IRs.</p>"
+            f"<h3>{APP_NAME}</h3><p>Control and edit the BOSS WAZA Tube Amp Expander from "
+            "Linux: switch rigs, edit every rig and unit setting, recall presets, and "
+            "find and manage IRs.</p>"
             "<p>Unofficial. Not made by or affiliated with BOSS/Roland.</p>"))
         h.addAction(a)
 
@@ -718,9 +775,16 @@ class MainWindow(QMainWindow):
             _, ev = q.get_nowait()
             name = type(ev).__name__.replace("Event", "")
             if name == "SysEx":
-                data = bytes(ev.data)
+                chunk = bytes(ev.data)
+                # ALSA may deliver a long message in pieces: join them up.
+                self._sx_buf = chunk if chunk[:1] == b"\xF0" else self._sx_buf + chunk
+                if not self._sx_buf.endswith(b"\xF7"):
+                    continue
+                data, self._sx_buf = self._sx_buf, b""
                 self.sysex_log.append(data)
-                self._log("← " + sysex.describe(data))
+                self.session.feed(data)
+                if not self.session.busy:
+                    self._log("← " + sysex.describe(data))
             elif name == "ProgramChange":
                 self._log(f"← Program change {ev.value + 1} on ch {ev.channel + 1}")
             elif name == "ControlChange":
@@ -729,6 +793,7 @@ class MainWindow(QMainWindow):
                 continue
             else:
                 self._log(f"← {name}")
+        self.session.tick()
 
     def identity(self):
         if self._send(self.midi.sysex, sysex.IDENTITY_REQUEST):
@@ -772,7 +837,7 @@ class MainWindow(QMainWindow):
         except Exception as e:  # noqa: BLE001
             QMessageBox.warning(self, APP_NAME, f"Couldn't read that file:\n{e}")
             return
-        self.tabs.setCurrentIndex(2)
+        self.tabs.setCurrentWidget(self.monitor_tab)
         self.log.appendPlainText(text)
 
     # -------------------------------------------------------- settings
@@ -865,6 +930,8 @@ class MainWindow(QMainWindow):
         if dev and dev.key not in self._ports:
             self.midi.forget()
             dev = None
+            if self.session.state != "offline":
+                self.session.disconnect()
         if dev is None and auto:
             want = self._ports.get(self.s.device) or next(
                 (p for p in ports if p.looks_like_tae), None)
@@ -896,6 +963,13 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, e):
         self.s.save()
+        if self.session.state == "ready":
+            self.rig_editor.flush()
+            self.unit_setup.flush()
+            try:
+                self.session.disconnect()
+            except Exception:  # noqa: BLE001
+                pass
         self.midi.close()
         e.accept()
 
@@ -918,7 +992,7 @@ def main(argv=None) -> int:
         except Exception as e:  # noqa: BLE001
             QMessageBox.critical(None, APP_NAME, f"Could not open ALSA MIDI.\n\n{e}")
             return 1
-    win = MainWindow(midi, settings)
+    win = MainWindow(midi, settings, demo="--demo" in argv)
     win.show()
     return app.exec()
 

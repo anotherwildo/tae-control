@@ -5,13 +5,30 @@ It's built with Qt for Fedora with KDE Plasma and works on any Linux desktop.
 
 Unofficial: not made by or affiliated with BOSS or Roland.
 
-![Control tab](docs/screenshot-control.png)
+![Rig Editor](docs/screenshot-editor.png)
 
-## What it does now
+## What it does
 
+- **Rig Editor:** edit every setting of all 10 rigs, the same way BOSS's
+  editor does: cab and mic simulation (22 BOSS cabinets, two mics, user IR
+  A/B, room, time alignment), compressor, delay, reverb, speaker-out and
+  line-out EQ (parametric or graphic), output levels, FX loop, amp control
+  and tempo. Changes play straight away; **Write** stores them in a rig
+  slot (with a confirmation before anything is replaced).
+- **Unit Setup:** the unit's own settings: MIDI channels and the CC numbers
+  it listens to, global EQ, USB audio levels, foot volume, speaker polarity
+  and the program-change map. One button copies TAE Control's CC numbers to
+  the unit, so you no longer need Windows to set up MIDI.
+- **Get IRs:** find free cabinet IRs for guitar and bass.
+  - A list of free packs from their makers (God's Cab, Kalthallen, Origin
+    Effects, Shift Line bass and more). Open the download page, then import
+    the .zip in one step. The list updates from GitHub.
+  - Search the [TONE3000](https://www.tone3000.com) community library and
+    download IR sets straight into your IR Library (needs a free TONE3000
+    account and app key; see below).
 - **Rigs:** one-click buttons that call up rigs by program change.
-- **Blocks:** turn the FX Loop, Compressor, Delay, Reverb, EQ, Solo and amp
-  channel switching on or off, and tap in the delay tempo.
+- **Blocks:** turn the FX Loop, Compressor, Delay, Reverb, EQs and amp
+  control on or off by CC, and tap in the delay tempo.
 - **Presets:** save a rig plus block states and a delay tempo under a name,
   such as a song or a venue, and recall it with one click.
 - **IR library:**
@@ -25,14 +42,24 @@ Unofficial: not made by or affiliated with BOSS or Roland.
   and decodes USB recordings of BOSS's editor.
 - Dark, light or follow-system theme.
 
-![IR Library tab](docs/screenshot-irs.png)
+![Get IRs tab](docs/screenshot-getirs.png)
 
-## Coming next
+## Not done yet: sending IRs to the unit
 
-Editing every setting and sending IRs straight to the unit. BOSS doesn't
-publish the editor's protocol, so it's being decoded from recordings of the
-editor. [CAPTURE.md](CAPTURE.md) explains how to make them. Until then, use
-BOSS's editor on Windows or macOS for those two jobs.
+BOSS's editor converts each WAV into its own format before sending it, and
+that conversion happens inside the Windows program. TAE Control knows where
+the 32 IR slots are and how the data is sent, but not yet how the WAV is
+converted. One recording of BOSS's editor loading an IR (step 07 in
+[CAPTURE.md](CAPTURE.md)) should be enough to work it out. Until then, plan
+your slots in the IR Library tab, export the numbered folder, and load it
+with BOSS's editor.
+
+## Status
+
+The editor protocol was worked out from BOSS's own editor software. Version
+0.2 has been tested against a simulated unit, not yet the real one. When
+you first connect, look at a few settings to check they match the unit
+before writing any rigs.
 
 ## Setup
 
@@ -40,13 +67,23 @@ BOSS's editor on Windows or macOS for those two jobs.
    other distros, install PySide6 and numpy, run
    `pip install --user alsa-midi`, then run `python3 -m taecontrol`.
 2. **Plug in the unit by USB.** TAE Control finds it on its own.
-3. **Set the unit's MIDI numbers.** The unit's MIDI control is off from the
-   factory. In BOSS's editor, go to **SYSTEM → MIDI SETTING** and set:
-   - a receive channel
-   - a CC number for each block you want to switch
-   - a PC MAP for your rigs
+3. **Connect the editor:** open **Rig Editor** and press **Connect to the
+   unit**. This needs system program 3.00 or later on the unit.
+4. **Set up MIDI switching (optional):** the unit's MIDI control is off from
+   the factory. Enter the CC numbers you want in **Settings**, then press
+   **Send TAE Control's CC numbers to the unit** in **Unit Setup**.
 
-   Then enter the same numbers in TAE Control's **Settings** tab.
+### TONE3000 search (optional)
+
+TONE3000 only lets registered apps use its library, so each user adds their own free key:
+
+1. Make a free account at [tone3000.com](https://www.tone3000.com).
+2. At [tone3000.com/api](https://www.tone3000.com/api), create an app key.
+3. In **Get IRs**, paste the **publishable** key (never the secret
+   `t3k_cs_…` one), press **Save key**, then **Sign in to TONE3000**.
+
+Each IR set shows its licence. TONE3000's own licence lets you use the files
+freely but not re-share them.
 
 To try the interface without the unit, run `python3 -m taecontrol --demo`.
 
@@ -54,6 +91,8 @@ To try the interface without the unit, run `python3 -m taecontrol --demo`.
 
 - Settings and presets are saved in `~/.config/tae-control/settings.json`.
 - IRs are kept in `~/.local/share/tae-control/irs`.
+- Your TONE3000 sign-in is kept in `~/.config/tae-control/tone3000.json`
+  (readable only by you).
 
 ## Development
 
@@ -64,6 +103,13 @@ pip install pytest && python3 -m pytest
 - `taecontrol/midi.py`: the ALSA MIDI link
 - `taecontrol/irlib.py`: reading, checking and writing WAV files
 - `taecontrol/sysex.py`: Roland DT1/RQ1 messages
+- `taecontrol/protocol.py`: the unit's address map, value encoding and commands
+- `taecontrol/tae_params.py`: parameter table (made by `tools/gen_params.py`)
+- `taecontrol/device.py`: editor session, plus a simulated unit for demo mode and tests
+- `taecontrol/editor_spec.py`, `editor_gui.py`: Rig Editor and Unit Setup pages
+- `taecontrol/irsources.py`, `irs_gui.py`: free-pack list, pack import, TONE3000 client
+- `catalog/ir-packs.json`: the free-pack list the app downloads. To suggest
+  a pack, open a pull request; link only to the maker's own page.
 - `taecontrol/capture.py`: decodes USBPcap and usbmon recordings
 - `taecontrol/gui.py`: the interface
 

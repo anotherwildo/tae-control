@@ -12,15 +12,15 @@ APP_ID = "tae-control"
 
 # Blocks that the Tube Amp Expander can switch on/off by MIDI CC. The CC
 # numbers are whatever you assign in the unit's SYSTEM > MIDI SETTING page
-# (they are OFF from the factory), so they are user settings here.
+# (they are OFF from the factory). The Unit Setup tab can copy them either way.
 BLOCKS = [
     ("fx_loop", "FX Loop"),
     ("compressor", "Compressor"),
     ("delay", "Delay"),
     ("reverb", "Reverb"),
-    ("eq", "EQ"),
-    ("solo", "Solo"),
-    ("amp_ctl1", "Amp Ctl 1"),
+    ("eq", "Line out EQ"),
+    ("solo", "Speaker out solo/EQ"),
+    ("amp_ctl1", "Amp Ctl"),
     ("amp_ctl2", "Amp Ctl 2"),
 ]
 IR_SLOTS = 32  # original WAZA Tube Amp Expander, system program 2.0+
@@ -76,6 +76,7 @@ class Settings:
     presets: list = field(default_factory=list)
     slots: dict = field(default_factory=dict)  # "1".."32" -> IR file name
     theme: str = "dark"
+    t3k_client_id: str = ""   # TONE3000 publishable key (see tone3000.com/api)
 
     @property
     def path(self) -> Path:
@@ -103,4 +104,5 @@ class Settings:
         s.presets = [Preset(**p) for p in d.get("presets", [])]
         s.slots = {str(k): v for k, v in d.get("slots", {}).items()}
         s.theme = d.get("theme", "dark")
+        s.t3k_client_id = d.get("t3k_client_id", "")
         return s
