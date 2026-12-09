@@ -44,6 +44,8 @@ Unofficial: not made by or affiliated with BOSS or Roland.
 
 ![Get IRs tab](docs/screenshot-getirs.png)
 
+*The TONE3000 results in this screenshot are demo data.*
+
 ## Not done yet: sending IRs to the unit
 
 BOSS's editor converts each WAV into its own format before sending it, and
