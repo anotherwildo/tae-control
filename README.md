@@ -65,7 +65,7 @@ before writing any rigs.
 
 ## Setup
 
-1. **Install:** unzip the download and run `./install.sh`. It uses `dnf`. On
+1. **Install:** unzip the download and run `./install.sh`. It uses dnf, apt or pacman. On
    other distros, install PySide6 and numpy, run
    `pip install --user alsa-midi`, then run `python3 -m taecontrol`.
 2. **Plug in the unit by USB.** TAE Control finds it on its own.
@@ -118,6 +118,22 @@ pip install pytest && python3 -m pytest
 ## License
 
 MIT
+
+## Install on Debian, Ubuntu or Arch
+
+**Debian 13 and Ubuntu 26.04:** add the apt repository once, then install as usual. Updates come with `sudo apt upgrade`.
+
+```bash
+sudo curl -fsSLo /etc/apt/keyrings/wildo-apps.gpg https://anotherwildo.github.io/Packages/wildo-apps.gpg
+sudo curl -fsSLo /etc/apt/sources.list.d/wildo-apps.sources https://anotherwildo.github.io/Packages/wildo-apps.sources
+sudo apt update
+sudo apt install tae-control
+```
+
+**Arch Linux:** from the AUR, for example `yay -S tae-control`.
+
+These packages are built from this repository's release tags by
+[anotherwildo/packages](https://github.com/anotherwildo/Packages).
 
 ## Install from Copr (Fedora)
 
