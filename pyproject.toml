@@ -22,4 +22,4 @@ tae-decode-capture = "taecontrol.capture:main"
 packages = ["taecontrol"]
 
 [tool.setuptools.package-data]
-taecontrol = ["icons/*.svg", "data/*.json"]
+taecontrol = ["support/*.png", "icons/*.svg", "data/*.json"]
