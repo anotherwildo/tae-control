@@ -7,7 +7,8 @@
 TOP     := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' $(TOP)/pyproject.toml)
 outdir  ?= $(TOP)/dist
-SPEC    := $(if $(spec),$(spec),$(TOP)/packaging/tae-control.spec)
+# Copr passes spec=<the checkout folder> when no spec is named: use the app then.
+SPEC    := $(if $(filter %.spec,$(spec)),$(spec),$(TOP)/packaging/tae-control.spec)
 NAME    := $(basename $(notdir $(SPEC)))
 
 srpm:
