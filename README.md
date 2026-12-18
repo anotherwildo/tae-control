@@ -46,6 +46,26 @@ Unofficial: not made by or affiliated with BOSS or Roland.
 
 *The TONE3000 results in this screenshot are demo data.*
 
+## Plugins
+
+### CLAP / VST3 plugin
+
+Control the unit from Bitwig, Reaper, Ardour, Audacity or Carla: rig, cab and
+mics, user IRs, compressor, delay, reverb, EQ and levels as parameters you can
+automate and save with the project. See [plugin/README.md](plugin/README.md).
+Install with `sudo dnf install tae-control-plugin` (Copr) or
+`./install.sh --plugin`.
+
+![Plugin](docs/screenshot-plugin.png)
+
+### Claude plugin
+
+`claude-plugin/tae-control` adds four skills to Claude: a step-by-step guide to
+recording BOSS's editor loading an IR, decoding those recordings, finding free
+guitar and bass IRs, and turning a tone description into rig settings for the
+app, the plugin or an Ouroboros Studio scene. Zip the folder's contents as
+`tae-control.plugin` to install it.
+
 ## Not done yet: sending IRs to the unit
 
 BOSS's editor converts each WAV into its own format before sending it, and
@@ -59,7 +79,7 @@ with BOSS's editor.
 ## Status
 
 The editor protocol was worked out from BOSS's own editor software. Version
-0.2 has been tested against a simulated unit, not yet the real one. When
+0.2 and later have been tested against a simulated unit, not yet the real one. When
 you first connect, look at a few settings to check they match the unit
 before writing any rigs.
 

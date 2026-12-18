@@ -1,0 +1,10 @@
+{
+  "name": "tae-control",
+  "version": "0.1.0",
+  "description": "Help with the BOSS WAZA Tube Amp Expander and TAE Control: record BOSS's editor loading an IR, decode the recording, find free guitar and bass IRs, and turn a tone into rig settings.",
+  "author": { "name": "William Maitland" },
+  "homepage": "https://williammaitland.net/apps.html#tae-control",
+  "repository": "https://github.com/anotherwildo/tae-control",
+  "license": "MIT",
+  "keywords": ["boss", "waza", "tube amp expander", "ir", "impulse response", "guitar", "bass", "linux"]
+}

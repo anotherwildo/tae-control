@@ -1,0 +1,12 @@
+[workspace]
+members = ["tae-core", "tae-plugin", "xtask"]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
+
+# nih_plug_egui with one change (no sRGB framebuffer request), the same patch
+# Ouroboros uses: without it baseview can panic opening the window on some GPUs.
+[patch."https://github.com/robbert-vdh/nih-plug.git"]
+nih_plug_egui = { path = "patches/nih_plug_egui" }

@@ -1,6 +1,6 @@
 # Built on Fedora Copr. The version comes from pyproject.toml (see .copr/Makefile);
 # the fallback below is only used for a manual rpmbuild.
-%global fallback_version 0.2.0
+%global fallback_version 0.3.0
 
 Name:           tae-control
 Version:        %{?pkg_version}%{!?pkg_version:%{fallback_version}}
@@ -53,5 +53,8 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/icons/hicolor/scalable/apps/tae-control.svg
 
 %changelog
+* Fri Dec 18 2026 anotherwildo - 0.3.0-1
+- CLAP/VST3 plugin (packaged separately as tae-control-plugin) and Claude plugin
+
 * Wed Dec 09 2026 anotherwildo - 0.2.0-1
 - First RPM package, built on Fedora Copr

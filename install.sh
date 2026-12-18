@@ -3,6 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# ./install.sh --plugin also builds and installs the CLAP/VST3 plugin (needs Rust).
+WITH_PLUGIN=0
+[ "${1:-}" = "--plugin" ] && WITH_PLUGIN=1
+
 PREFIX="$HOME/.local"
 APPDIR="$PREFIX/share/tae-control"
 VENV="$APPDIR/venv"
@@ -48,6 +52,22 @@ if [ ! -e /dev/snd/seq ]; then
   echo "==> Loading snd-seq kernel module"
   sudo modprobe snd-seq || true
   echo snd-seq | sudo tee /etc/modules-load.d/snd-seq.conf >/dev/null
+fi
+
+if [ "$WITH_PLUGIN" = 1 ]; then
+  echo "==> Building the CLAP/VST3 plugin (this takes a few minutes)…"
+  if ! command -v cargo >/dev/null; then
+    if command -v dnf >/dev/null; then sudo dnf install -y cargo rust gcc alsa-lib-devel libX11-devel libxcb-devel mesa-libGL-devel jack-audio-connection-kit-devel
+    elif command -v apt-get >/dev/null; then sudo apt-get install -y cargo gcc libasound2-dev libx11-xcb-dev libxcb1-dev libgl-dev libjack-dev
+    elif command -v pacman >/dev/null; then sudo pacman -S --needed --noconfirm rust gcc alsa-lib libx11 libxcb mesa jack2
+    fi
+  fi
+  (cd plugin && cargo build --release --locked -p tae-plugin)
+  mkdir -p "$HOME/.clap" "$HOME/.vst3/TAE-Control.vst3/Contents/x86_64-linux"
+  install -m755 plugin/target/release/libtae_plugin.so "$HOME/.clap/TAE-Control.clap"
+  install -m755 plugin/target/release/libtae_plugin.so "$HOME/.vst3/TAE-Control.vst3/Contents/x86_64-linux/TAE-Control.so"
+  install -m755 plugin/target/release/tae-control-plugin "$PREFIX/bin/tae-control-plugin"
+  echo "    Installed to ~/.clap and ~/.vst3. Rescan plugins in your DAW."
 fi
 
 echo

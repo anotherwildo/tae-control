@@ -1,0 +1,15 @@
+[package]
+name = "tae-core"
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+description = "BOSS WAZA Tube Amp Expander editor protocol, session and controller (TAE Control core)"
+repository = "https://github.com/anotherwildo/tae-control"
+
+[features]
+default = ["alsa"]
+alsa = ["dep:alsa"]
+
+[dependencies]
+alsa = { version = "0.9", optional = true }
+serde = { version = "1", features = ["derive"] }

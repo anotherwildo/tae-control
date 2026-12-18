@@ -39,3 +39,11 @@ jobs:
             --commit "${GITHUB_SHA}" \
             --method make_srpm \
             --nowait
+          # The CLAP/VST3 plugin: a Rust build that downloads its crates.
+          copr-cli buildscm "$COPR_PROJECT" \
+            --clone-url "https://github.com/${GITHUB_REPOSITORY}.git" \
+            --commit "${GITHUB_SHA}" \
+            --spec packaging/tae-control-plugin.spec \
+            --method make_srpm \
+            --enable-net on \
+            --nowait

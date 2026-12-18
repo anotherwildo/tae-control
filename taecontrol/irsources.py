@@ -22,7 +22,7 @@ from .model import config_dir, data_dir
 
 CATALOG_URL = "https://raw.githubusercontent.com/anotherwildo/tae-control/main/catalog/ir-packs.json"
 BUNDLED = Path(__file__).resolve().parent / "data" / "ir-packs.json"
-UA = "TAE-Control/0.2 (+https://github.com/anotherwildo/tae-control)"
+UA = "TAE-Control/0.3 (+https://github.com/anotherwildo/tae-control)"
 MAX_WAV = 20 * 1024 * 1024        # ignore anything bigger: not a cab IR
 MAX_FILES = 2000
 
