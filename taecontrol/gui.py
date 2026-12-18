@@ -26,6 +26,7 @@ from . import irlib, sysex
 from .device import Session
 from .editor_gui import RigEditor, UnitSetup
 from .irs_gui import GetIRsTab
+from .support import add_support_actions
 from .model import (APP_ID, APP_NAME, BLOCKS, IR_SLOTS, Preset, Rig, Settings,
                     ir_dir)
 
@@ -312,6 +313,7 @@ class MainWindow(QMainWindow):
             "find and manage IRs.</p>"
             "<p>Unofficial. Not made by or affiliated with BOSS/Roland.</p>"))
         h.addAction(a)
+        add_support_actions(h, self, APP_NAME)
 
     # --------------------------------------------------------- control
     def _control_tab(self) -> QWidget:
