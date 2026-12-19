@@ -2381,6 +2381,7 @@ name = "tae-core"
 version = "0.3.0"
 dependencies = [
  "alsa 0.9.1",
+ "midir",
  "serde",
 ]
 
