@@ -3,7 +3,7 @@
 //!
 //! ```no_run
 //! use tae_core::pedal::{Controller, Cmd};
-//! let tae = Controller::start_alsa("Ouroboros Studio");
+//! let tae = Controller::start_native("Ouroboros Studio");
 //! tae.send(Cmd::SelectRig(2));                 // a scene calls up rig 3
 //! tae.send(Cmd::Set("delay.sw", 1));           // a footswitch turns the delay on
 //! let snap = tae.snapshot();                   // state for the web UI
@@ -97,8 +97,36 @@ impl Controller {
         Self { tx, shared, thread: Some(thread) }
     }
 
+    /// Connect the usual way for this computer: ALSA on Linux, CoreMIDI
+    /// (through midir) on macOS. Shows why not if there's no MIDI.
+    pub fn start_native(client_name: &str) -> Self {
+        #[cfg(all(feature = "alsa", target_os = "linux"))]
+        return Self::start_alsa(client_name);
+        #[cfg(all(feature = "midir", not(all(feature = "alsa", target_os = "linux"))))]
+        return Self::start_midir(client_name);
+        #[allow(unreachable_code)]
+        {
+            let c = Self::start(Box::new(NoLink));
+            c.shared.lock().unwrap().message = format!("{client_name}: built without MIDI");
+            c
+        }
+    }
+
+    /// Connect through midir (CoreMIDI on macOS), or show why not.
+    #[cfg(feature = "midir")]
+    pub fn start_midir(client_name: &str) -> Self {
+        match crate::link::MidirLink::open(client_name) {
+            Ok(l) => Self::start(Box::new(l)),
+            Err(e) => {
+                let c = Self::start(Box::new(NoLink));
+                c.shared.lock().unwrap().message = e;
+                c
+            }
+        }
+    }
+
     /// Connect through ALSA, or show why not (the plugin still loads).
-    #[cfg(feature = "alsa")]
+    #[cfg(all(feature = "alsa", target_os = "linux"))]
     pub fn start_alsa(client_name: &str) -> Self {
         match crate::link::AlsaLink::open(client_name) {
             Ok(l) => Self::start(Box::new(l)),

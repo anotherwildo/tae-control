@@ -7,9 +7,15 @@ description = "BOSS WAZA Tube Amp Expander editor protocol, session and controll
 repository = "https://github.com/anotherwildo/tae-control"
 
 [features]
-default = ["alsa"]
+default = ["alsa", "midir"]
+# The ALSA sequencer (Linux)
 alsa = ["dep:alsa"]
+# midir: CoreMIDI on macOS (and ALSA or WinMM elsewhere)
+midir = ["dep:midir"]
 
 [dependencies]
-alsa = { version = "0.9", optional = true }
+midir = { version = "0.9", optional = true }
 serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+alsa = { version = "0.9", optional = true }

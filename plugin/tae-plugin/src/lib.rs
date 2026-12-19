@@ -145,7 +145,7 @@ impl Default for TaePlugin {
         let tae = if std::env::var_os("TAE_DEMO").is_some() {
             Controller::start_demo()
         } else {
-            Controller::start_alsa("TAE Control plugin")
+            Controller::start_native("TAE Control plugin")
         };
         let shared = Arc::new(Shared { tae, params: params.clone(), stop: AtomicBool::new(false) });
         Self { params, shared, sync: None }

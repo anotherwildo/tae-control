@@ -1,0 +1,46 @@
+# tae-core on Linux and macOS (CoreMIDI through midir), an iOS compile check,
+# and a macOS build of the TAE Control plugin, so Ouroboros Studio and the
+# plugin keep working on a Mac.
+name: Cross-platform
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  core:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: cargo test -p tae-core --release
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - run: cargo build -p tae-core --release --no-default-features --target aarch64-apple-ios
+
+  plugin-macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p tae-plugin
