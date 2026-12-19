@@ -22,8 +22,13 @@ framework, doesn't make LV2.
 
 ## Install
 
-- **Fedora:** `sudo dnf install tae-control-plugin` from the Copr repo
-  (installs to `/usr/lib/clap` and `/usr/lib/vst3`).
+- **Fedora:** `sudo dnf copr enable anotherwildo/apps`, then
+  `sudo dnf install tae-control-plugin`.
+- **Debian 13 / Ubuntu 26.04:** add Wildo's apt repository (see
+  https://github.com/anotherwildo/Packages), then `sudo apt install tae-control-plugin`.
+- **Arch:** `yay -S tae-control-plugin` (AUR).
+
+These install to `/usr/lib/clap` and `/usr/lib/vst3`.
 - **From source:** `./install.sh --plugin` in the TAE Control folder builds it
   and installs to `~/.clap` and `~/.vst3`. It needs Rust (the script installs it).
 

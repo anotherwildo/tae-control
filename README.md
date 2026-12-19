@@ -53,8 +53,9 @@ Unofficial: not made by or affiliated with BOSS or Roland.
 Control the unit from Bitwig, Reaper, Ardour, Audacity or Carla: rig, cab and
 mics, user IRs, compressor, delay, reverb, EQ and levels as parameters you can
 automate and save with the project. See [plugin/README.md](plugin/README.md).
-Install with `sudo dnf install tae-control-plugin` (Copr) or
-`./install.sh --plugin`.
+Install with `sudo dnf install tae-control-plugin` (Fedora Copr),
+`sudo apt install tae-control-plugin` (Wildo's apt repo), `yay -S tae-control-plugin`
+(AUR), or `./install.sh --plugin`.
 
 ![Plugin](docs/screenshot-plugin.png)
 
