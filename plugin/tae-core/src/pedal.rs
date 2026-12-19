@@ -3,7 +3,7 @@
 //!
 //! ```no_run
 //! use tae_core::pedal::{Controller, Cmd};
-//! let tae = Controller::start_alsa("Ouroboros Studio");
+//! let tae = Controller::start_native("Ouroboros Studio");
 //! tae.send(Cmd::SelectRig(2));                 // a scene calls up rig 3
 //! tae.send(Cmd::Set("delay.sw", 1));           // a footswitch turns the delay on
 //! let snap = tae.snapshot();                   // state for the web UI

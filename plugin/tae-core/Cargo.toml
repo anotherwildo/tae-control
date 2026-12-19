@@ -15,7 +15,7 @@ midir = ["dep:midir"]
 
 [dependencies]
 midir = { version = "0.9", optional = true }
+serde = { version = "1", features = ["derive"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 alsa = { version = "0.9", optional = true }
-serde = { version = "1", features = ["derive"] }
