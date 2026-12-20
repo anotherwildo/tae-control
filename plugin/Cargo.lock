@@ -2378,7 +2378,7 @@ dependencies = [
 
 [[package]]
 name = "tae-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "alsa 0.9.1",
  "midir",
@@ -2387,7 +2387,7 @@ dependencies = [
 
 [[package]]
 name = "tae-plugin"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "nih_plug",
  "nih_plug_egui",

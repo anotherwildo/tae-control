@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tae-control"
-version = "0.3.0"
+version = "0.4.0"
 description = "Linux editor and controller for the BOSS WAZA Tube Amp Expander: full rig and unit editing, presets, and an IR library with free IR downloads."
 readme = "README.md"
 license = { text = "MIT" }
