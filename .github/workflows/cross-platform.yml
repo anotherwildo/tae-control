@@ -5,13 +5,15 @@ name: Cross-platform
 on:
   push:
     branches: ["**"]
+    tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   core:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON((startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && '["ubuntu-latest", "macos-15-intel"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -24,7 +26,9 @@ jobs:
       - run: cargo test -p tae-core --release
 
   ios:
-    runs-on: macos-latest
+    # Mac and iPhone jobs run for releases and by hand only (Actions tab, Run workflow)
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: plugin
@@ -36,7 +40,9 @@ jobs:
       - run: cargo build -p tae-core --release --no-default-features --target aarch64-apple-ios
 
   plugin-macos:
-    runs-on: macos-latest
+    # Mac and iPhone jobs run for releases and by hand only (Actions tab, Run workflow)
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: plugin
