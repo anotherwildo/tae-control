@@ -9,7 +9,7 @@ import threading
 import time
 from dataclasses import dataclass
 
-from .model import APP_NAME, Port
+from .model import MIDI_NAME, Port
 
 
 # What arrives, with the names and fields the window knows from alsa_midi.
@@ -82,7 +82,7 @@ class Midi:
         self._rt = rtmidi
         self._windows = sys.platform == "win32" if windows is None else windows
         # these two only list the ports (making new ones every time would leak)
-        self._list_in, self._list_out = rtmidi.MidiIn(name=APP_NAME), rtmidi.MidiOut(name=APP_NAME)
+        self._list_in, self._list_out = rtmidi.MidiIn(name=MIDI_NAME), rtmidi.MidiOut(name=MIDI_NAME)
         self.incoming: queue.Queue = queue.Queue()
         self.device: Port | None = None
         self._in = self._out_dev = None
@@ -98,7 +98,7 @@ class Midi:
         if self.device and self.device.addr == dev.addr:
             return
         self.forget()
-        out, inp = self._rt.MidiOut(name=APP_NAME), None
+        out, inp = self._rt.MidiOut(name=MIDI_NAME), None
         try:
             out.open_port(self._names(self._list_out).index(dev.name), "TAE link")
             ins = self._names(self._list_in)
@@ -106,7 +106,7 @@ class Midi:
             name = dev.name if dev.name in ins else next(
                 (n for n in ins if dev.looks_like_tae and Port("in", n, n, n).looks_like_tae), None)
             if name:
-                inp = self._rt.MidiIn(name=APP_NAME)
+                inp = self._rt.MidiIn(name=MIDI_NAME)
                 inp.ignore_types(sysex=False, timing=True, active_sense=True)
                 inp.set_callback(lambda ev, _data=None: self.incoming.put((time.time(), event(ev[0]))))
                 inp.open_port(ins.index(name), "TAE link")

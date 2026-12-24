@@ -8,7 +8,9 @@ import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-APP_NAME = "TAE Control"
+APP_NAME = "Ouroboros TAE Control"
+# what other programs see as its MIDI name; saved connections depend on it
+MIDI_NAME = "TAE Control"
 APP_ID = "tae-control"
 
 # Blocks that the Tube Amp Expander can switch on/off by MIDI CC. The CC

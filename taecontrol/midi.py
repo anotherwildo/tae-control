@@ -8,11 +8,11 @@ import time
 from alsa_midi import (ALSAError, ControlChangeEvent, PortCaps, PortType,
                        ProgramChangeEvent, SequencerClient, SysExEvent)
 
-from .model import APP_NAME, Port
+from .model import MIDI_NAME, Port
 
 class Midi:
     def __init__(self):
-        self.client = SequencerClient(APP_NAME)
+        self.client = SequencerClient(MIDI_NAME)
         self.port = self.client.create_port(
             "TAE link",
             PortCaps.READ | PortCaps.WRITE | PortCaps.SUBS_READ | PortCaps.SUBS_WRITE,

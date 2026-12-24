@@ -1,4 +1,4 @@
-# TAE Control
+# Ouroboros TAE Control
 
 An app for the **BOSS WAZA Tube Amp Expander** (the original model), for Linux,
 macOS and Windows. It's built with Qt.
@@ -89,10 +89,10 @@ before writing any rigs.
 Download it from the [latest release](https://github.com/anotherwildo/tae-control/releases)
 that has a Mac or Windows file:
 
-- **Mac:** `TAE-Control-…-macOS-Apple-Silicon.dmg` (M1 or later) or
-  `TAE-Control-…-macOS-Intel.dmg`. Open it and drag TAE Control to Applications. The
+- **Mac:** `Ouroboros-TAE-Control-…-macOS-Apple-Silicon.dmg` (M1 or later) or
+  `Ouroboros-TAE-Control-…-macOS-Intel.dmg`. Open it and drag Ouroboros TAE Control to Applications. The
   **Plugins** folder has the CLAP and VST3 plugins, and `Read me.txt` says where they go.
-- **Windows 10 or 11:** run `TAE-Control-…-Windows-Setup.exe`. It installs the app and,
+- **Windows 10 or 11:** run `Ouroboros-TAE-Control-…-Windows-Setup.exe`. It installs the app and,
   if you leave them ticked, the CLAP and VST3 plugins.
 
 Until the downloads are signed, your system warns you the first time:

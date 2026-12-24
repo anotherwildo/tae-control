@@ -68,7 +68,7 @@ def selftest() -> int:
     win.close()
     app.aboutToQuit.emit()           # waits for the tutor's check
     bad = [k for k, ok in checks.items() if not ok]
-    say(f"TAE Control {__version__}: " + (f"FAILED: {', '.join(bad)}" if bad else "all good"))
+    say(f"Ouroboros TAE Control {__version__}: " + (f"FAILED: {', '.join(bad)}" if bad else "all good"))
     return 1 if bad else 0
 
 

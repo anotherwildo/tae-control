@@ -69,7 +69,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: python packaging/macos/midi-check.py
-      - name: Build TAE Control.app
+      - name: Build Ouroboros TAE Control.app
         run: |
           python packaging/desktop/make-icon.py build/tae-control.iconset
           iconutil -c icns build/tae-control.iconset -o build/tae-control.icns
@@ -92,32 +92,32 @@ jobs:
           ver=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1)
           mkdir -p dist/image/Plugins
           tar -xf dist/tar/plugins.tar -C dist/image/Plugins
-          ditto "dist/TAE Control.app" "dist/image/TAE Control.app"
-          packaging/macos/sign.sh "dist/image/TAE Control.app" dist/image/Plugins/TAE-Control.clap dist/image/Plugins/TAE-Control.vst3
-          codesign --verify --deep --strict "dist/image/TAE Control.app"
+          ditto "dist/Ouroboros TAE Control.app" "dist/image/Ouroboros TAE Control.app"
+          packaging/macos/sign.sh "dist/image/Ouroboros TAE Control.app" dist/image/Plugins/TAE-Control.clap dist/image/Plugins/TAE-Control.vst3
+          codesign --verify --deep --strict "dist/image/Ouroboros TAE Control.app"
           ln -s /Applications dist/image/Applications
           cp LICENSE dist/image/LICENSE.txt
           cp plugin/LICENSE-GPL-3.0 dist/image/Plugins/LICENSE.txt
           if [ -n "$APPLE_CERT_P12" ]; then first="Open the app. It's signed and notarized, so macOS only asks you to confirm."
           else first="Open the app once, then go to System Settings > Privacy \\& Security and click Open Anyway (it isn't notarized yet)."; fi
           sed "s/@FIRST_OPEN@/$first/" packaging/macos/README-macOS.txt > "dist/image/Read me.txt"
-          dmg="dist/TAE-Control-$ver-macOS-$ARCH.dmg"
-          hdiutil create -volname "TAE Control $ver" -srcfolder dist/image -ov -format UDZO "$dmg"
+          dmg="dist/Ouroboros-TAE-Control-$ver-macOS-$ARCH.dmg"
+          hdiutil create -volname "Ouroboros TAE Control $ver" -srcfolder dist/image -ov -format UDZO "$dmg"
           if [ -n "$APPLE_CERT_P12" ]; then packaging/macos/sign.sh "$dmg"; fi
           echo "DMG=$dmg" >> "$GITHUB_ENV"
       - name: The app in the disk image works
         run: |
           hdiutil attach "$DMG" -mountpoint "$RUNNER_TEMP/image" -nobrowse
           ls -la "$RUNNER_TEMP/image" "$RUNNER_TEMP/image/Plugins"
-          "$RUNNER_TEMP/image/TAE Control.app/Contents/MacOS/TAE Control" --selftest
+          "$RUNNER_TEMP/image/Ouroboros TAE Control.app/Contents/MacOS/Ouroboros TAE Control" --selftest
           hdiutil detach "$RUNNER_TEMP/image" -force || true    # it can still be busy; that is fine
           # the window opens and stays open
-          "dist/image/TAE Control.app/Contents/MacOS/TAE Control" --demo > gui.log 2>&1 &
+          "dist/image/Ouroboros TAE Control.app/Contents/MacOS/Ouroboros TAE Control" --demo > gui.log 2>&1 &
           sleep 10
           if kill -0 $! 2>/dev/null; then kill $!; echo "window open"; else cat gui.log; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: TAE-Control-macOS-${{ matrix.arch }}
+          name: Ouroboros-TAE-Control-macOS-${{ matrix.arch }}
           path: ${{ env.DMG }}
 
   windows:
@@ -160,7 +160,7 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc "/DVersion=$ver" packaging\desktop\tae-control.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          "SETUP=dist/TAE-Control-$ver-Windows-Setup.exe" >> $env:GITHUB_ENV
+          "SETUP=dist/Ouroboros-TAE-Control-$ver-Windows-Setup.exe" >> $env:GITHUB_ENV
       - name: Install it, check it, uninstall it
         shell: pwsh
         run: |
@@ -170,7 +170,7 @@ jobs:
             if ($p.ExitCode) { throw "$file $arguments failed: $($p.ExitCode)" }
           }
           Run $env:SETUP "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
-          $app = "$env:ProgramFiles\TAE Control\TAE Control.exe"
+          $app = "$env:ProgramFiles\Ouroboros TAE Control\Ouroboros TAE Control.exe"
           $clap = "$env:CommonProgramFiles\CLAP\TAE-Control.clap"
           $vst3 = "$env:CommonProgramFiles\VST3\TAE-Control.vst3\Contents\x86_64-win\TAE-Control.vst3"
           foreach ($f in $app, $clap, $vst3) { if (-not (Test-Path $f)) { throw "missing $f" } }
@@ -189,13 +189,13 @@ jobs:
       - name: Uninstall
         shell: pwsh
         run: |
-          Start-Process "$env:ProgramFiles\TAE Control\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
+          Start-Process "$env:ProgramFiles\Ouroboros TAE Control\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
           Start-Sleep 5
-          if (Test-Path "$env:ProgramFiles\TAE Control\TAE Control.exe") { throw "the app is still there" }
+          if (Test-Path "$env:ProgramFiles\Ouroboros TAE Control\Ouroboros TAE Control.exe") { throw "the app is still there" }
           if (Test-Path "$env:CommonProgramFiles\CLAP\TAE-Control.clap") { throw "the plugin is still there" }
       - uses: actions/upload-artifact@v4
         with:
-          name: TAE-Control-Windows
+          name: Ouroboros-TAE-Control-Windows
           path: ${{ env.SETUP }}
 
   release:
@@ -207,7 +207,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: TAE-Control-*
+          pattern: Ouroboros-TAE-Control-*
           merge-multiple: true
           path: out
       - name: Attach to the release

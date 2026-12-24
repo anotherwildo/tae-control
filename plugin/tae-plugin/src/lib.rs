@@ -205,7 +205,7 @@ fn sync_loop(sh: Arc<Shared>) {
 }
 
 impl Plugin for TaePlugin {
-    const NAME: &'static str = "TAE Control";
+    const NAME: &'static str = "Ouroboros TAE Control";
     const VENDOR: &'static str = "William Maitland";
     const URL: &'static str = "https://github.com/anotherwildo/tae-control";
     const EMAIL: &'static str = "";
