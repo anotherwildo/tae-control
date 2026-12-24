@@ -23,19 +23,19 @@ a = Analysis(
     excludes=["tkinter", "alsa_midi", "PIL", "pytest"],
 )
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="TAE Control", console=False,
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Ouroboros TAE Control", console=False,
           icon=icon if os.path.exists(icon) else None)
-coll = COLLECT(exe, a.binaries, a.datas, name="TAE Control")
+coll = COLLECT(exe, a.binaries, a.datas, name="Ouroboros TAE Control")
 if mac:
     app = BUNDLE(
         coll,
-        name="TAE Control.app",
+        name="Ouroboros TAE Control.app",
         icon=icon if os.path.exists(icon) else None,
         bundle_identifier="net.williammaitland.tae-control",
         version=version,
         info_plist={
-            "CFBundleName": "TAE Control",
-            "CFBundleDisplayName": "TAE Control",
+            "CFBundleName": "Ouroboros TAE Control",
+            "CFBundleDisplayName": "Ouroboros TAE Control",
             "CFBundleShortVersionString": version,
             "CFBundleVersion": version,
             "NSHighResolutionCapable": True,

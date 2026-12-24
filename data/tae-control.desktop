@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=TAE Control
+Name=Ouroboros TAE Control
 GenericName=Tube Amp Expander Controller
 Comment=Edit rigs, settings and IRs for the BOSS WAZA Tube Amp Expander
 Exec=tae-control

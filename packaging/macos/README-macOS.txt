@@ -1,8 +1,8 @@
-TAE Control for macOS
-=====================
+Ouroboros TAE Control for macOS
+===============================
 
 Install
-  1. Drag TAE Control.app into Applications.
+  1. Drag Ouroboros TAE Control.app into Applications.
   2. To use TAE Control in a DAW, copy the plugins from the Plugins folder:
        TAE-Control.clap  ->  ~/Library/Audio/Plug-Ins/CLAP/
        TAE-Control.vst3  ->  ~/Library/Audio/Plug-Ins/VST3/
