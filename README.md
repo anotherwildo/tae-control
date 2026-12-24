@@ -1,7 +1,7 @@
 # TAE Control
 
-A Linux app for the **BOSS WAZA Tube Amp Expander** (the original model).
-It's built with Qt for Fedora with KDE Plasma and works on any Linux desktop.
+An app for the **BOSS WAZA Tube Amp Expander** (the original model), for Linux,
+macOS and Windows. It's built with Qt.
 
 Unofficial: not made by or affiliated with BOSS or Roland.
 
@@ -84,9 +84,32 @@ The editor protocol was worked out from BOSS's own editor software. Version
 you first connect, look at a few settings to check they match the unit
 before writing any rigs.
 
+## Install on macOS or Windows
+
+Download it from the [latest release](https://github.com/anotherwildo/tae-control/releases)
+that has a Mac or Windows file:
+
+- **Mac:** `TAE-Control-…-macOS-Apple-Silicon.dmg` (M1 or later) or
+  `TAE-Control-…-macOS-Intel.dmg`. Open it and drag TAE Control to Applications. The
+  **Plugins** folder has the CLAP and VST3 plugins, and `Read me.txt` says where they go.
+- **Windows 10 or 11:** run `TAE-Control-…-Windows-Setup.exe`. It installs the app and,
+  if you leave them ticked, the CLAP and VST3 plugins.
+
+Until the downloads are signed, your system warns you the first time:
+
+- **Mac:** open TAE Control once, then go to **System Settings > Privacy & Security** and
+  click **Open Anyway**.
+- **Windows:** click **More info**, then **Run anyway**.
+
+If the unit doesn't show up, install BOSS's USB driver for it from BOSS's support site.
+
+**On Windows, one program at a time:** the unit may only work with one MIDI program at
+once. If TAE Control says the unit can't be opened, close BOSS's editor, your DAW or the
+TAE Control plugin first.
+
 ## Setup
 
-1. **Install:** unzip the download and run `./install.sh`. It uses dnf, apt or pacman. On
+1. **Install:** on macOS or Windows, see above. On Linux, unzip the download and run `./install.sh`. It uses dnf, apt or pacman. On
    other distros, install PySide6 and numpy, run
    `pip install --user alsa-midi`, then run `python3 -m taecontrol`.
 2. **Plug in the unit by USB.** TAE Control finds it on its own.
@@ -116,6 +139,8 @@ To try the interface without the unit, run `python3 -m taecontrol --demo`.
 - IRs are kept in `~/.local/share/tae-control/irs`.
 - Your TONE3000 sign-in is kept in `~/.config/tae-control/tone3000.json`
   (readable only by you).
+- On a Mac all of these are in `~/Library/Application Support/tae-control`, and on
+  Windows in `%APPDATA%\tae-control`.
 
 ## Development
 
@@ -123,7 +148,8 @@ To try the interface without the unit, run `python3 -m taecontrol --demo`.
 pip install pytest && python3 -m pytest
 ```
 
-- `taecontrol/midi.py`: the ALSA MIDI link
+- `taecontrol/midi.py`: the ALSA MIDI link (Linux)
+- `taecontrol/midi_portable.py`: the RtMidi link (macOS and Windows)
 - `taecontrol/irlib.py`: reading, checking and writing WAV files
 - `taecontrol/sysex.py`: Roland DT1/RQ1 messages
 - `taecontrol/protocol.py`: the unit's address map, value encoding and commands
@@ -172,6 +198,8 @@ doesn't shadow the packaged one.
 1. Bump `version` in `pyproject.toml` and add an entry to `%changelog` in
    `packaging/tae-control.spec`.
 2. Commit, then tag and push: `git tag vX.Y.Z && git push origin main vX.Y.Z`.
+3. Publish a release for the tag on GitHub. The **macOS and Windows** workflow builds the
+   Mac disk images and the Windows installer and attaches them.
 
 The **Copr release** workflow checks the tag matches `pyproject.toml` and starts a build in
 the `anotherwildo/apps` Copr project. The **RPM build** workflow test-builds and installs

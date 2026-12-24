@@ -202,7 +202,7 @@ def main(argv=None) -> int:
     src = Path(a.capture)
     text, to_dev, from_dev = report(src)
     out = Path(a.out) if a.out else src.with_name(src.stem + "-report.txt")
-    out.write_text(text)
+    out.write_text(text, encoding="utf-8")
     src.with_name(src.stem + "-to-device.syx").write_bytes(b"".join(to_dev))
     src.with_name(src.stem + "-from-device.syx").write_bytes(b"".join(from_dev))
     print(text if len(text) < 4000 else text[:4000] + "\n… (see report file)")

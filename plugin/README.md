@@ -1,6 +1,6 @@
 # TAE Control plugin (CLAP / VST3)
 
-TAE Control as a plugin for Linux DAWs and audio apps. Put it on any track to
+TAE Control as a plugin for DAWs and audio apps on Linux, macOS and Windows. Put it on any track to
 control the BOSS WAZA Tube Amp Expander from the DAW: switch rigs, set the cab
 and mics, user IRs, compressor, delay, reverb, EQ and levels, automate any of
 them, and keep them with your project. Audio passes through unchanged; the
@@ -22,6 +22,7 @@ framework, doesn't make LV2.
 
 ## Install
 
+- **macOS and Windows:** it comes with the TAE Control app's download (see the main README).
 - **Fedora:** `sudo dnf copr enable anotherwildo/apps`, then
   `sudo dnf install tae-control-plugin`.
 - **Debian 13 / Ubuntu 26.04:** add Wildo's apt repository (see
@@ -32,8 +33,8 @@ These install to `/usr/lib/clap` and `/usr/lib/vst3`.
 - **From source:** `./install.sh --plugin` in the TAE Control folder builds it
   and installs to `~/.clap` and `~/.vst3`. It needs Rust (the script installs it).
 
-Rescan plugins in your DAW afterwards. The plugin finds the unit by itself over
-the ALSA sequencer (PipeWire too), so there's nothing to route.
+Rescan plugins in your DAW afterwards. The plugin finds the unit by itself, so
+there's nothing to route.
 
 ## How it behaves
 
@@ -46,7 +47,8 @@ the ALSA sequencer (PipeWire too), so there's nothing to route.
   when the project opens and the unit is connected. Settings you never touched
   are left alone.
 - The full editor (every setting, unit setup, IR library) is the TAE Control
-  app. Both can run at the same time.
+  app. Both can run at the same time on Linux and macOS; on
+  Windows the unit may only work with one of them at once.
 - Try it without the unit: `TAE_DEMO=1 tae-control-plugin` (or start the DAW
   with `TAE_DEMO=1`) talks to a simulated unit.
 

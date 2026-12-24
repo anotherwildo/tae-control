@@ -169,8 +169,12 @@ class Session:
 
     def disconnect(self) -> None:
         if self.state == "ready":
-            self._send(pr.editor_mode(False, self.device))
+            try:
+                self._send(pr.editor_mode(False, self.device))
+            except Exception:  # noqa: BLE001
+                pass           # already unplugged
         self._jobs.clear()
+        self._out.clear()
         self._waiting = None
         self.state = "offline"
         self.on_state(self.state, "")

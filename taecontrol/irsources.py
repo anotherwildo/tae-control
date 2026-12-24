@@ -43,13 +43,13 @@ def load_catalog(online: bool = True) -> tuple[dict, str]:
         try:
             cat = json.loads(_get(CATALOG_URL, timeout=6))
             if isinstance(cat.get("packs"), list):
-                cache.write_text(json.dumps(cat, indent=1))
+                cache.write_text(json.dumps(cat, indent=1), encoding="utf-8")
                 return cat, "online"
         except (OSError, ValueError):
             pass
     for path, where in ((cache, "saved copy"), (BUNDLED, "built-in list")):
         try:
-            return json.loads(path.read_text()), where
+            return json.loads(path.read_text(encoding="utf-8")), where
         except (OSError, ValueError):
             continue
     return {"packs": []}, "none"
