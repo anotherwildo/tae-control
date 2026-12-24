@@ -5,3 +5,4 @@ build/
 *.egg-info/
 plugin/target/
 plugin/.cargo-home/
+dist/

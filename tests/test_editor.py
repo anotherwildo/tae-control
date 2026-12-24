@@ -147,7 +147,7 @@ def _wav(ms=100, rate=48000):
 
 
 def test_bundled_catalog_is_valid():
-    cat = json.loads(irsources.BUNDLED.read_text())
+    cat = json.loads(irsources.BUNDLED.read_text(encoding="utf-8"))
     assert cat["packs"]
     for p in cat["packs"]:
         assert p["url"].startswith(("https://", "http://")) and p["instrument"] in ("guitar", "bass", "both")

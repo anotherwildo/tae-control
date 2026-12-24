@@ -1,15 +1,15 @@
 """TAE Control – Qt interface."""
 from __future__ import annotations
 
-import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QPointF, Qt, QTimer
-from PySide6.QtGui import (QAction, QColor, QFont, QIcon, QPainter, QPalette,
+from PySide6.QtCore import QPointF, Qt, QTimer, QUrl
+from PySide6.QtGui import (QAction, QColor, QDesktopServices, QFont,
+                           QFontDatabase, QIcon, QPainter, QPalette,
                            QPen, QPolygonF)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox,
                                QComboBox, QDialog, QDialogButtonBox,
@@ -33,6 +33,7 @@ from .model import (APP_ID, APP_NAME, BLOCKS, IR_SLOTS, Preset, Rig, Settings,
 
 HERE = Path(__file__).resolve().parent
 ICON = HERE / "icons" / "tae-control.svg"
+LINUX = sys.platform.startswith("linux")
 OK_GREEN, WARN, BAD = "#27ae60", "#f67400", "#da4453"
 
 
@@ -255,6 +256,7 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self.dev_label)
         self._menu()
 
+        self._connect_error = ""
         self.refresh_devices(auto=True)
         self.reload_irs()
         QTimer(self, interval=2000, timeout=lambda: self.refresh_devices(auto=True)).start()
@@ -309,8 +311,8 @@ class MainWindow(QMainWindow):
         a = QAction("About", self)
         a.triggered.connect(lambda: QMessageBox.about(
             self, APP_NAME,
-            f"<h3>{APP_NAME}</h3><p>Control and edit the BOSS WAZA Tube Amp Expander from "
-            "Linux: switch rigs, edit every rig and unit setting, recall presets, and "
+            f"<h3>{APP_NAME}</h3><p>Control and edit the BOSS WAZA Tube Amp Expander: "
+            "switch rigs, edit every rig and unit setting, recall presets, and "
             "find and manage IRs.</p>"
             "<p>Unofficial. Not made by or affiliated with BOSS/Roland.</p>"))
         h.addAction(a)
@@ -722,7 +724,7 @@ class MainWindow(QMainWindow):
             self.reload_irs()
 
     def open_ir_folder(self):
-        subprocess.Popen(["xdg-open", str(ir_dir())])
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(ir_dir())))
 
     def export_slots(self):
         if not self.s.slots:
@@ -749,7 +751,7 @@ class MainWindow(QMainWindow):
             "to read a USB capture made on Windows (see CAPTURE.md)."))
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setFont(QFont("monospace"))
+        self.log.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
         self.log.setMaximumBlockCount(5000)
         lay.addWidget(self.log)
         self.sysex_log: list[bytes] = []
@@ -837,7 +839,8 @@ class MainWindow(QMainWindow):
                 text = "\n".join(sysex.describe(m) for m in msgs) or "No SysEx found."
             else:
                 text, _, _ = capture.report(path)
-                Path(path).with_name(Path(path).stem + "-report.txt").write_text(text)
+                Path(path).with_name(Path(path).stem + "-report.txt").write_text(
+                    text, encoding="utf-8")
         except Exception as e:  # noqa: BLE001
             QMessageBox.warning(self, APP_NAME, f"Couldn't read that file:\n{e}")
             return
@@ -873,8 +876,8 @@ class MainWindow(QMainWindow):
         g = QGridLayout(ccs)
         g.addWidget(self._hint(
             "These must match SYSTEM → MIDI SETTING on the unit. They're off from the "
-            "factory, so set them once with BOSS's editor on Windows, then enter the "
-            "same numbers here. 0 = not used."), 0, 0, 1, 4)
+            "factory, so enter the numbers you want here, then send them to the unit from "
+            "Unit Setup. 0 = not used."), 0, 0, 1, 4)
         self.cc_spins = {}
         items = BLOCKS + [("tap", "Tap tempo")]
         for n, (key, label) in enumerate(items):
@@ -891,7 +894,7 @@ class MainWindow(QMainWindow):
         look = QGroupBox("Appearance")
         lf = QFormLayout(look)
         self.theme = QComboBox()
-        for k, t in (("dark", "Dark"), ("light", "Light"), ("system", "Follow system (KDE)")):
+        for k, t in (("dark", "Dark"), ("light", "Light"), ("system", "Follow system (KDE)" if LINUX else "Follow system")):
             self.theme.addItem(t, k)
         self.theme.setCurrentIndex(max(self.theme.findData(self.s.theme), 0))
         self.theme.currentIndexChanged.connect(self._set_theme)
@@ -947,7 +950,10 @@ class MainWindow(QMainWindow):
             self.dev_label.setText(f"● Connected: {dev.name}")
             self.dev_label.setStyleSheet(f"color: {OK_GREEN}")
         else:
-            self.dev_label.setText("○ Tube Amp Expander not found – plug it in by USB")
+            busy = self._connect_error and any(p.looks_like_tae for p in ports)
+            self.dev_label.setText("○ Tube Amp Expander found, but it can't be opened" if busy else
+                                   "○ Tube Amp Expander not found – plug it in by USB")
+            self.dev_label.setToolTip(self._connect_error if busy else "")
             self.dev_label.setStyleSheet(f"color: {WARN}")
 
     def _connect(self, port):
@@ -955,8 +961,10 @@ class MainWindow(QMainWindow):
             self.midi.connect(port)
             self.s.device = port.key
             self.s.save()
+            self._connect_error = ""
             self._log(f"Connected to {port.client} – {port.name}")
         except Exception as e:  # noqa: BLE001
+            self._connect_error = str(e)
             self.statusBar().showMessage(f"Couldn't connect: {e}", 5000)
 
     def _pick_device(self):
@@ -991,10 +999,13 @@ def main(argv=None) -> int:
         midi = DemoMidi()
     else:
         try:
-            from .midi import Midi
+            if LINUX:
+                from .midi import Midi
+            else:
+                from .midi_portable import Midi
             midi = Midi()
         except Exception as e:  # noqa: BLE001
-            QMessageBox.critical(None, APP_NAME, f"Could not open ALSA MIDI.\n\n{e}")
+            QMessageBox.critical(None, APP_NAME, f"Could not open {'ALSA ' if LINUX else ''}MIDI.\n\n{e}")
             return 1
     win = MainWindow(midi, settings, demo="--demo" in argv)
     win.show()

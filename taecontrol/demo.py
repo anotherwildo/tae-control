@@ -4,7 +4,7 @@ import queue
 import time
 
 from .device import FakeUnit
-from .midi import Port
+from .model import Port
 
 
 class SysExEvent:

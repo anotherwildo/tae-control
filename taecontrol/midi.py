@@ -4,36 +4,11 @@ from __future__ import annotations
 import queue
 import threading
 import time
-from dataclasses import dataclass
 
 from alsa_midi import (ALSAError, ControlChangeEvent, PortCaps, PortType,
                        ProgramChangeEvent, SequencerClient, SysExEvent)
 
-from .model import APP_NAME
-
-DEVICE_HINTS = ("waza", "tube amp", "tae")
-
-
-@dataclass(frozen=True)
-class Port:
-    client_id: int
-    port_id: int
-    client: str
-    name: str
-
-    @property
-    def key(self) -> str:
-        return f"{self.client}::{self.name}"
-
-    @property
-    def addr(self):
-        return (self.client_id, self.port_id)
-
-    @property
-    def looks_like_tae(self) -> bool:
-        text = f"{self.client} {self.name}".lower()
-        return any(h in text for h in DEVICE_HINTS)
-
+from .model import APP_NAME, Port
 
 class Midi:
     def __init__(self):

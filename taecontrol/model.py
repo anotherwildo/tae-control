@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -26,18 +27,49 @@ BLOCKS = [
 IR_SLOTS = 32  # original WAZA Tube Amp Expander, system program 2.0+
 
 
-def _xdg(var: str, default: str) -> Path:
-    return Path(os.environ.get(var) or os.path.expanduser(default))
+DEVICE_HINTS = ("waza", "tube amp", "tae")
+
+
+@dataclass(frozen=True)
+class Port:
+    """A MIDI port, with the MIDI link's own address for it."""
+    client_id: int | str
+    port_id: int | str
+    client: str
+    name: str
+
+    @property
+    def key(self) -> str:
+        return f"{self.client}::{self.name}"
+
+    @property
+    def addr(self):
+        return (self.client_id, self.port_id)
+
+    @property
+    def looks_like_tae(self) -> bool:
+        text = f"{self.client} {self.name}".lower()
+        return any(h in text for h in DEVICE_HINTS)
+
+
+def _base(var: str, linux: str) -> Path:
+    if os.environ.get(var):
+        return Path(os.environ[var])
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support"
+    if sys.platform == "win32":
+        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
+    return Path.home() / linux
 
 
 def config_dir() -> Path:
-    p = _xdg("XDG_CONFIG_HOME", "~/.config") / APP_ID
+    p = _base("XDG_CONFIG_HOME", ".config") / APP_ID
     p.mkdir(parents=True, exist_ok=True)
     return p
 
 
 def data_dir() -> Path:
-    p = _xdg("XDG_DATA_HOME", "~/.local/share") / APP_ID
+    p = _base("XDG_DATA_HOME", ".local/share") / APP_ID
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -85,14 +117,14 @@ class Settings:
     def save(self) -> None:
         d = asdict(self)
         tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(d, indent=2))
+        tmp.write_text(json.dumps(d, indent=2), encoding="utf-8")
         tmp.replace(self.path)
 
     @classmethod
     def load(cls) -> "Settings":
         s = cls()
         try:
-            d = json.loads(s.path.read_text())
+            d = json.loads(s.path.read_text(encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError):
             return s
         s.device = d.get("device", "")
