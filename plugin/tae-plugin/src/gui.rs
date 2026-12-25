@@ -115,7 +115,7 @@ fn follow_unit(sh: &Shared, setter: &ParamSetter, snap: &Snapshot) {
 
 fn top(ui: &mut egui::Ui, sh: &Shared, setter: &ParamSetter, st: &mut Ui, snap: &Snapshot) {
     ui.horizontal(|ui| {
-        ui.label(RichText::new("TAE Control").size(20.0).strong().color(GOLD));
+        ui.label(RichText::new("Ouroboros TAE Control").size(20.0).strong().color(GOLD));
         let col = match snap.state {
             State::Ready => GREEN,
             State::Connecting => GOLD,
