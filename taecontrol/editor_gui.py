@@ -156,7 +156,7 @@ class EditorBase(QWidget):
     def set_online(self, online: bool, why: str):
         self.stack.setCurrentIndex(1 if online else 0)
         self.offline_msg.setText(why or (
-            "TAE Control reads and edits the unit's settings the same way BOSS's "
+            "Ouroboros TAE Control reads and edits the unit's settings the same way BOSS's "
             "editor does. Plug the Tube Amp Expander in by USB and connect.\n\n"
             "Your rigs aren't changed until you press Write."))
 
@@ -375,4 +375,4 @@ class UnitSetup(EditorBase):
             self.s.channel = ch
         self.s.save()
         self.on_cc_changed()
-        QMessageBox.information(self, "CC numbers", "TAE Control now uses the unit's CC numbers.")
+        QMessageBox.information(self, "CC numbers", "Ouroboros TAE Control now uses the unit's CC numbers.")
