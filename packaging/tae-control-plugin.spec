@@ -4,7 +4,7 @@
 # pinned in plugin/Cargo.lock, so it runs with networking on
 # (copr-cli --enable-net on): nih-plug pins two revisions of baseview, which
 # `cargo vendor` can't bundle.
-%global fallback_version 0.4.0
+%global fallback_version 0.5.0
 %global debug_package %{nil}
 
 Name:           tae-control-plugin
@@ -65,6 +65,9 @@ cargo test --release --locked -p tae-core
 %{_prefix}/lib/vst3/TAE-Control.vst3
 
 %changelog
+* Sun Dec 27 2026 anotherwildo - 0.5.0-1
+- Shown as Ouroboros TAE Control in your DAW
+
 * Sun Dec 20 2026 anotherwildo - 0.4.0-1
 - Version in step with TAE Control 0.4.0 (the tutor is in the app only)
 
